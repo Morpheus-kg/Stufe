@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { ApiError } from '../errors.js';
 import { getChain, hasAnyProvider } from './providers.js';
 
-const TIMEOUT_MS = 25000;
+const TIMEOUT_MS = 45000;
 const RETRY_AFTER_MAX_S = 15; // дольше не ждём, сразу следующий провайдер
 const DEFAULT_CAP = 100; // лимит по умолчанию, если AI_DAILY_CAP_<FEATURE> не задан
 
@@ -335,6 +335,22 @@ function parseRetryAfter(headers) {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+async function httpError(res) {
+  let detail = '';
+  try {
+    if (typeof res.text === 'function') {
+      const raw = (await res.text()).slice(0, 300);
+      try {
+        const parsed = JSON.parse(raw);
+        detail = String(parsed?.error?.message || parsed?.message || '').trim().slice(0, 140);
+      } catch {
+        detail = raw.replace(/\s+/g, ' ').trim().slice(0, 140);
+      }
+    }
+  } catch { /* ignore */ }
+  return new Error(detail ? `HTTP ${res.status} (${detail})` : `HTTP ${res.status}`);
+}
+
 async function requestOnce(entry, messages, temperature, maxTokens, retry) {
   const f = deps.fetch || globalThis.fetch;
   const send = async () => {
@@ -369,7 +385,7 @@ async function requestOnce(entry, messages, temperature, maxTokens, retry) {
       res = await send();
     }
   }
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw await httpError(res);
   let body;
   try {
     body = await res.json();
@@ -472,21 +488,38 @@ export async function chatJSON({
   // 2. цепочка провайдеров и лимит
   const t = effectiveTier;
   const { chainNames, PROVIDERS } = await import('./providers.js');
-  let chain = [];
-  for (const n of chainNames(deps.env)) {
-    if (excluded && n === excluded) continue;
-    const provider = PROVIDERS[n];
-    const keyVal = effectiveKeys[n];
-    const model = deps.env?.[provider.modelEnv[t]]?.trim();
-    if (!keyVal || !model) continue;
-    chain.push({ provider, key: keyVal, model, tier: t });
-  }
+  const buildTierEntries = (tierName) => {
+    const list = [];
+    for (const n of chainNames(deps.env)) {
+      if (excluded && n === excluded) continue;
+      const provider = PROVIDERS[n];
+      const keyVal = effectiveKeys[n];
+      const model = deps.env?.[provider.modelEnv[tierName]]?.trim();
+      if (!keyVal || !model) continue;
+      list.push({ provider, key: keyVal, model, tier: tierName });
+    }
+    if (strict) {
+      return list.filter((e) => e.provider.name === strict);
+    }
+    if (prefer) {
+      const i = list.findIndex((e) => e.provider.name === prefer);
+      if (i > 0) list.unshift(list.splice(i, 1)[0]);
+    }
+    return list;
+  };
 
-  if (strict) {
-    chain = chain.filter((e) => e.provider.name === strict);
-  } else if (prefer) {
-    const i = chain.findIndex((e) => e.provider.name === prefer);
-    if (i > 0) chain.unshift(chain.splice(i, 1)[0]);
+  let chain = buildTierEntries(t);
+  // Резерв: если запрашивался strong без жёсткой фиксации модели, добавляем fast-модели в конец цепочки
+  // (ответ fast не попадёт в кэш strong благодаря проверке entry.tier === requestedTier ниже).
+  if (t === 'strong' && !strict && !preferSpec.tier) {
+    const seenModels = new Set(chain.map((e) => `${e.provider.name}:${e.model}`));
+    for (const fe of buildTierEntries('fast')) {
+      const sig = `${fe.provider.name}:${fe.model}`;
+      if (!seenModels.has(sig)) {
+        seenModels.add(sig);
+        chain.push(fe);
+      }
+    }
   }
 
   if (!chain.length) {
@@ -525,7 +558,7 @@ export async function chatJSON({
       return { data: r.data, provider: entry.provider.name, cached: false };
     } catch (e) {
       await recordUsage(userId, day, entry.provider.name, feature, true);
-      deps.log(`[ai] ${entry.provider.name} failed: ${e?.message || 'error'}`);
+      deps.log(`[ai] ${entry.provider.name} (${entry.model}) failed: ${e?.message || 'error'}`);
     }
   }
   throw new ApiError(
@@ -608,7 +641,7 @@ export async function chatAudioJSON({
       }),
       signal: AbortSignal.timeout(deps.timeoutMs),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw await httpError(res);
     const body = await res.json();
     const text = body?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const parsed = parseAndValidate(text, schema);

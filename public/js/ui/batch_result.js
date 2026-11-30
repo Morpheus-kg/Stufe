@@ -40,7 +40,7 @@ function scoreChip(score) {
 
 function itemCard(it, src) {
   const box = st(h('div', { class: 'card-box stack' }), { marginBottom: '12px' });
-  const idx = Number.isInteger(it.idx) ? it.idx + 1 : '';
+  const idx = Number.isInteger(it.idx) ? it.idx : '';
   const answered = it.answered !== false;
   const verdict = !answered ? 'Нет ответа' : it.is_acceptable ? '✓ Принято' : '✗ Нужно поправить';
   box.append(st(h('div', {}, h('strong', { text: `№${idx} ` }), h('span', { text: verdict }), ' ', answered ? scoreChip(it.score) : null),

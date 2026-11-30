@@ -132,7 +132,7 @@ function fallbackBatchResult(out, result) {
   for (const it of items) {
     if (!it || typeof it !== 'object') continue;
     out.append(h('div', { class: 'card-box stack' },
-      h('div', { class: 'muted', text: `Предложение ${Number(it.idx) + 1}: ${it.answered ? it.score + ' / 100' : 'нет ответа'}` }),
+      h('div', { class: 'muted', text: `Предложение ${Number(it.idx) || ''}: ${it.answered ? it.score + ' / 100' : 'нет ответа'}` }),
       it.corrected ? h('div', { lang: 'de', text: String(it.corrected) }) : null,
       it.comment_ru ? h('div', { class: 'muted', text: String(it.comment_ru) }) : null));
   }
@@ -930,10 +930,52 @@ export async function mount(container) {
       const basket = basketLoad();
       const n = basket.length;
       const requests = Math.ceil(n / BATCH_CHUNK);
-      const label = `Проверить ${n} ${ruPlural(n, 'предложение', 'предложения', 'предложений')} (${requests} ${ruPlural(requests, 'запрос', 'запроса', 'запросов')} ИИ)`;
+      const label = `🤖 Проверить ИИ: ${n} ${ruPlural(n, 'предложение', 'предложения', 'предложений')} (${requests} ${ruPlural(requests, 'запрос', 'запроса', 'запросов')})`;
       const errEl = h('p', { class: 'error', role: 'alert', hidden: true });
       const out = h('div', { class: 'stack' });
+      const ltOut = h('div', { class: 'stack' });
+      const provSel = h('select', { class: 'input', 'aria-label': 'Модель ИИ для проверки предложений' }, [
+        ['auto', 'ИИ: Авто (цепочка + резерв)'],
+        ['gemini:strong', 'Gemini Strong'],
+        ['gemini:fast', 'Gemini Fast'],
+        ['groq:strong', 'Groq Strong'],
+        ['groq:fast', 'Groq Fast'],
+        ['openrouter', 'OpenRouter'],
+      ].map(([v, t]) => h('option', { value: v, text: t })));
       const btn = h('button', { class: 'btn primary block', type: 'button', text: label });
+      const ltBtn = h('button', { class: 'btn block', type: 'button', text: '⚡ Быстрая проверка LanguageTool (без ИИ)' });
+
+      ltBtn.addEventListener('click', async () => {
+        if (ltBtn.disabled) return;
+        const current = basketLoad();
+        if (!current.length) return;
+        ltBtn.disabled = true;
+        ltBtn.textContent = 'Проверяем через LanguageTool…';
+        ltOut.replaceChildren();
+        try {
+          const [{ languageToolService }, { renderLanguageToolPanel }] = await Promise.all([
+            import('../services/languagetool_service.js'),
+            import('../ui/lt_panel.js'),
+          ]);
+          for (let i = 0; i < current.length; i += 1) {
+            const e = current[i];
+            const host = h('div', { class: 'stack' });
+            const res = await languageToolService.check(e.answer, { language: 'de-DE' });
+            renderLanguageToolPanel(host, { text: e.answer, result: res });
+            ltOut.append(
+              h('div', { class: 'card-box stack' },
+                h('div', { class: 'muted', text: `№${i + 1}: ${e.source}` }),
+                e.reference ? h('div', { class: 'muted', lang: 'de', text: `Образец: ${e.reference}` }) : null,
+                host)
+            );
+          }
+        } catch {
+          toast('LanguageTool сейчас недоступен');
+        } finally {
+          ltBtn.disabled = false;
+          ltBtn.textContent = '⚡ Быстрая проверка LanguageTool (без ИИ)';
+        }
+      });
 
       btn.addEventListener('click', async () => {
         if (btn.disabled) return;
@@ -947,15 +989,23 @@ export async function mount(container) {
           card_id: e.card_id,
         }));
         btn.disabled = true;
-        btn.textContent = 'Проверяем…';
         errEl.hidden = true;
+        const t0 = Date.now();
+        btn.textContent = 'Проверяем… 0 с';
+        const waitTimer = setInterval(() => {
+          const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
+          btn.textContent = `Проверяем… ${sec} с`;
+        }, 1000);
         let result;
         try {
           const api2 = await import('../api2.js');
           if (typeof api2.checkBatch !== 'function') throw new Error('checkBatch');
-          result = await api2.checkBatch({ kind: 'basket', items });
+          const payload = { kind: 'basket', items };
+          if (provSel.value && provSel.value !== 'auto') payload.provider = provSel.value;
+          result = await api2.checkBatch(payload);
           if (!result || typeof result !== 'object') throw new Error('bad result');
         } catch (e) {
+          clearInterval(waitTimer);
           // при ошибке корзина остаётся нетронутой
           errEl.textContent = batchErrorText(e);
           errEl.hidden = false;
@@ -963,8 +1013,11 @@ export async function mount(container) {
           btn.textContent = label;
           return;
         }
+        clearInterval(waitTimer);
         basketClear();
         btn.hidden = true;
+        provSel.hidden = true;
+        ltBtn.hidden = true;
         out.replaceChildren();
         try {
           const ui = await import('../ui/batch_result.js');
@@ -979,7 +1032,7 @@ export async function mount(container) {
       return h('div', { class: 'card-box stack' },
         h('h3', { text: 'Предложения на проверку' }),
         h('p', { class: 'muted', text: 'В сложном режиме предложения не оцениваются сразу — проверим их все вместе.' }),
-        btn, errEl, out);
+        provSel, btn, ltBtn, errEl, out, ltOut);
     }
 
     function showSummary() {

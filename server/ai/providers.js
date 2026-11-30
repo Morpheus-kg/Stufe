@@ -23,7 +23,7 @@ export const PROVIDERS = {
   },
 };
 
-export const DEFAULT_CHAIN = 'groq,gemini';
+export const DEFAULT_CHAIN = 'gemini,groq,openrouter';
 
 function readEnv(env, name) {
   const v = env?.[name];

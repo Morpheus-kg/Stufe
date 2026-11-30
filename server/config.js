@@ -61,4 +61,10 @@ export const config = Object.freeze({
     capGenerate: int('AI_DAILY_CAP_GENERATE', 40),
     capEnrich: int('AI_DAILY_CAP_ENRICH', 100),
   }),
+  languageTool: Object.freeze({
+    baseUrl: (env.LANGUAGETOOL_URL || 'https://api.languagetool.org/v2/check').trim(),
+    timeoutMs: int('LANGUAGETOOL_TIMEOUT_MS', 4500, 1000, 15000),
+    username: (env.LANGUAGETOOL_USERNAME || '').trim(),
+    apiKey: (env.LANGUAGETOOL_API_KEY || '').trim(),
+  }),
 });
