@@ -139,6 +139,21 @@ test('ремонт невалидного JSON у того же провайде
   assert.deepEqual(r.data, { ok: true });
 });
 
+test('fallback: если все strong упали (503/404), автоматически пробуется tier fast и не кэшируется как strong', async () => {
+  const f = makeFetch((_url, body) => {
+    if (body.model === 'gs') return { status: 404, content: '' };
+    if (body.model === 'ms') return { status: 503, content: '' };
+    if (body.model === 'gf') return OK;
+    return { status: 500, content: '' };
+  });
+  const db = setup({ fetchFn: f });
+  const r = await chatJSON({ ...base, cacheTtlDays: 7 });
+  assert.equal(r.provider, 'groq');
+  assert.deepEqual(r.data, { ok: true });
+  assert.deepEqual(f.calls.map((c) => c.body.model), ['gs', 'ms', 'gf']);
+  assert.equal(db.st.cache.size, 0, 'ответ fast не должен попадать в кэш strong');
+});
+
 test('все провайдеры упали -> AI_UNAVAILABLE 503', async () => {
   const f = makeFetch(() => 'throw');
   setup({ fetchFn: f });

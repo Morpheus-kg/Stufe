@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeAnswer, gradeTyped, gradeSentence, autoRating } from '../shared/grading.js';
+import { normalizeAnswer, gradeTyped, gradeSentence, autoRating, resolvePlural } from '../shared/grading.js';
 
 test('normalizeAnswer: регистр, пробелы, пунктуация', () => {
   assert.equal(normalizeAnswer('  Der   TISCH. '), 'der tisch');
@@ -143,4 +143,21 @@ test('autoRating: hard — порог x1.5', () => {
   assert.equal(autoRating({ result: 'correct', responseMs: 7501, hints: 0, mode: 'cloze', difficulty: 'hard' }), 3);
   // неизвестная сложность = medium
   assert.equal(autoRating({ result: 'correct', responseMs: 5000, hints: 0, mode: 'ru_de', difficulty: 'zzz' }), 3);
+});
+
+test('resolvePlural: сокращённые и полные формы мн. ч.', () => {
+  assert.equal(resolvePlural('Absicht', '-en'), 'Absichten');
+  assert.equal(resolvePlural('Abonnement', '-s'), 'Abonnements');
+  assert.equal(resolvePlural('Vorurteil', '-e'), 'Vorurteile');
+  assert.equal(resolvePlural('Beschwerde', '-n'), 'Beschwerden');
+  assert.equal(resolvePlural('Vermieter', '-'), 'Vermieter');
+  assert.equal(resolvePlural('Mietvertrag', '¨-e'), 'Mietverträge');
+  assert.equal(resolvePlural('Abschluss', '¨-e'), 'Abschlüsse');
+  assert.equal(resolvePlural('Ehrenamt', '¨-er'), 'Ehrenämter');
+  assert.equal(resolvePlural('Fernstudium', '-studien'), 'Fernstudien');
+  assert.equal(resolvePlural('Haus', 'die Häuser'), 'Häuser');
+  assert.equal(resolvePlural('Gebrauchsanweisung', 'Gebrauchsanweisungen'), 'Gebrauchsanweisungen');
+  assert.equal(resolvePlural('Hilfsbereitschaft', 'nur Sg.'), null);
+  assert.equal(resolvePlural('Bammel', 'null'), null);
+  assert.equal(resolvePlural('Bammel', null), null);
 });
