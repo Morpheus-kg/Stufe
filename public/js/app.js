@@ -12,7 +12,7 @@ export const POS_RU = {
 const DEFAULT_SETTINGS = {
   new_per_day: 10, max_reviews_per_day: 150, max_session_items: 40, request_retention: 0.9,
   tts_rate: 0.9, tts_voice: '', theme: 'auto', daily_goal_minutes: 15, ai_enabled: true,
-  difficulty: 'medium', learn_auto_seconds: 6, auto_next_ms: 900, ai_provider_generate: 'auto',
+  difficulty: 'medium', learn_auto_seconds: 6, auto_next_ms: 5000, ai_provider_generate: 'auto',
   stt_engine: 'browser', listening_plays: 2, plan_minutes: 20,
   weight_hoeren: 35, weight_sprechen: 25, weight_lesen: 25, weight_schreiben: 5, weight_vocab: 10,
   exam_date: '', numbers_level: 2,
@@ -159,13 +159,13 @@ const MENUS = {
 };
 
 const SHELL_CSS = `
-#tabbar button[data-route]{background:none;border:0;font:inherit;color:inherit;cursor:pointer;min-height:44px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#tabbar [aria-current]{font-weight:700}
-#tabbar .tab-icon{display:flex;align-items:center;justify-content:center;width:24px;height:24px}
+#tabbar button[data-route]{background:none;border:0;font:inherit;color:var(--text-tab);cursor:pointer;min-height:56px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500}
+#tabbar [aria-current]{font-weight:600;color:var(--accent)}
+#tabbar .tab-icon{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
 #tabbar .tab-icon svg{width:20px;height:20px}
-.gt-menu{position:fixed;left:8px;right:8px;max-width:420px;margin:0 auto;z-index:50;background:var(--surface,Canvas);color:var(--text,CanvasText);border:1px solid var(--border,rgba(128,128,128,.4));border-radius:12px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.gt-menu a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none}
-.gt-menu a:hover,.gt-menu a:focus-visible{background:rgba(128,128,128,.18)}
+.gt-menu{position:fixed;left:8px;right:8px;max-width:520px;margin:0 auto;z-index:50;background:var(--surface,Canvas);color:var(--text,CanvasText);border:1px solid var(--border,rgba(128,128,128,.25));border-radius:var(--radius,15px);padding:6px;box-shadow:var(--shadow-pill,0 6px 24px rgba(0,0,0,.15))}
+.gt-menu a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--radius-sm,10px);color:inherit;text-decoration:none;font-weight:500}
+.gt-menu a:hover,.gt-menu a:focus-visible{background:var(--accent-soft,rgba(128,128,128,.12));color:var(--accent,inherit)}
 `;
 
 function ensureShellStyle() {

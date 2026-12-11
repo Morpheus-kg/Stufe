@@ -193,7 +193,7 @@ function sentenceStep(host, item, ctx) {
 
     function waitNext(value) {
       const shownAt = performance.now();
-      const autoMs = Math.min(5000, Math.max(0, Math.round(Number(ctx.settings && ctx.settings.auto_next_ms) || 0)));
+      const autoMs = Math.min(15000, Math.max(0, Math.round(Number(ctx.settings && ctx.settings.auto_next_ms) || 0)));
       let timer = null;
       let closed = false;
       const next = h('button', { class: 'btn primary block next-btn', type: 'button', text: 'Далее', onclick: close });

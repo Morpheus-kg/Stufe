@@ -8,21 +8,21 @@ import { flush, pendingCount } from '../offline.js';
 
 const STYLE_ID = 'gt-settings-style';
 const CSS = `
-.gt-se{max-width:640px;margin:0 auto;padding:var(--s3) 0 var(--s6)}
-.gt-se h1{font-size:var(--fs-xl);margin:var(--s2) 0 var(--s4);font-weight:700}
-.gt-se h2{font-size:var(--fs-lg);margin:0 0 var(--s2);font-weight:600}
+.gt-se{max-width:540px;margin:0 auto;padding:var(--s2) 0 var(--s6)}
+.gt-se h1{font-size:var(--fs-xl);margin:var(--s1) 0 var(--s4);font-weight:600;letter-spacing:-0.02em}
+.gt-se h2{font-size:var(--fs-md);margin:0 0 var(--s2);font-weight:600}
 .gt-se h3{font-size:var(--fs-sm);margin:var(--s4) 0 var(--s2);color:var(--text-2);font-weight:600}
-.gt-se-card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4);margin:0 0 var(--s4);background:var(--surface);color:var(--text)}
+.gt-se-card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4);margin:0 0 var(--s3);background:var(--surface);color:var(--text);box-shadow:var(--shadow-card)}
 .gt-se-field{margin:0 0 var(--s3)}
 .gt-se-field label{display:block;margin:0 0 var(--s1);font-weight:500;font-size:var(--fs-sm);color:var(--text-2)}
-.gt-se input[type=number],.gt-se input[type=date],.gt-se select{width:100%;box-sizing:border-box;min-height:var(--tap);font-size:var(--fs-md);padding:var(--s2) var(--s3);border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text)}
+.gt-se input[type=number],.gt-se input[type=date],.gt-se select{width:100%;box-sizing:border-box;min-height:var(--tap);font-size:var(--fs-md);padding:var(--s2) var(--s3);border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
 .gt-se input[type=file]{display:block;width:100%;min-height:var(--tap);margin:0 0 var(--s2);font-size:var(--fs-sm);color:var(--text-2)}
-.gt-se button{min-height:var(--tap);font-size:var(--fs-md);padding:var(--s2) var(--s4);margin:var(--s1) var(--s2) var(--s1) 0;cursor:pointer;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;transition:background var(--dur),border-color var(--dur)}
+.gt-se button{min-height:var(--tap);font-size:var(--fs-sm);font-weight:600;padding:var(--s2) var(--s4);margin:var(--s1) var(--s2) var(--s1) 0;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-btn);background:var(--surface);color:var(--text);font:inherit;transition:background var(--dur),border-color var(--dur)}
 .gt-se button:hover{background:var(--surface-2)}
-.gt-se button:disabled{opacity:.4;cursor:default}
+.gt-se button:disabled{opacity:.45;cursor:default}
 .gt-se-check,.gt-se-radio{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-size:var(--fs-md)}
 .gt-se-check input,.gt-se-radio input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}
-.gt-se-muted{color:var(--text-3);font-size:var(--fs-sm)}
+.gt-se-muted{color:var(--text-3);font-size:var(--fs-xs)}
 .gt-se-msg{margin:var(--s2) 0;min-height:1.2em;font-size:var(--fs-sm)}
 .gt-se-err{color:var(--danger);font-weight:600}
 .gt-se-list{margin:var(--s2) 0;padding-left:var(--s5);font-size:var(--fs-sm)}
@@ -47,7 +47,7 @@ const DEFAULTS = {
   ai_enabled: true,
   difficulty: 'medium',
   learn_auto_seconds: 6,
-  auto_next_ms: 900,
+  auto_next_ms: 5000,
   ai_provider_generate: 'auto',
   stt_engine: 'browser',
   listening_plays: 2,
@@ -88,8 +88,8 @@ const NUM_LEARN = [
     hint: '0 — только вручную.',
   },
   {
-    key: 'auto_next_ms', label: 'Пауза после верного ответа, мс', type: 'int', min: 0, max: 5000, step: 100,
-    hint: '0 — только вручную.',
+    key: 'auto_next_ms', label: 'Пауза после верного ответа, мс', type: 'int', min: 0, max: 15000, step: 500,
+    hint: 'По умолчанию 5000 мс (5 сек). 0 — только вручную.',
   },
 ];
 // Числовые поля v2: тренажёры

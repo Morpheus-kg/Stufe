@@ -1,6 +1,6 @@
 // Service worker: /js, /css, /shared — stale-while-revalidate; остальная статика — cache-first; /api — только сеть.
 // ВАЖНО: при каждом деплое с изменениями в public/ или shared/ увеличивайте VERSION.
-const VERSION = '7';
+const VERSION = '8';
 const CACHE_PREFIX = 'german-trainer-';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 

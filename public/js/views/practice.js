@@ -4,43 +4,60 @@ import { navigate } from '../app.js';
 const STYLE_ID = 'gt-practice-style';
 const CSS = `
 .gt-pr { padding: var(--s1) 0 var(--s6); }
-.gt-pr h1 { font-size: var(--fs-xl); margin: 0 0 var(--s1); font-weight: 700; }
-.gt-pr-sub { color: var(--text-2); font-size: var(--fs-sm); margin: 0 0 var(--s4); }
+.gt-pr-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s2); margin-bottom: var(--s4);
+}
+.gt-pr h1 { font-size: var(--fs-xl); margin: 0 0 2px; font-weight: 600; letter-spacing: -0.02em; }
+.gt-pr-sub { color: var(--text-3); font-size: var(--fs-sm); margin: 0; }
+.gt-pr-count {
+  font-size: var(--fs-xs); font-weight: 600;
+  color: var(--accent-text); background: var(--accent-pill-soft);
+  border: 1px solid var(--accent-border);
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
 .gt-pr-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--s3);
+  gap: 10px;
 }
 .gt-pr-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--s4) var(--s3);
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   cursor: pointer; text-decoration: none; color: inherit;
-  transition: transform var(--dur), border-color var(--dur), background var(--dur);
+  transition: transform 130ms ease, border-color var(--dur), background var(--dur);
   -webkit-tap-highlight-color: transparent;
 }
-.gt-pr-card:hover { background: var(--surface-2); }
-.gt-pr-card:active { transform: scale(.98); }
+.gt-pr-card:hover { border-color: var(--accent-border); text-decoration: none; }
+.gt-pr-card:active { transform: scale(.97); }
 .gt-pr-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gt-pr-card.wide {
   grid-column: span 2;
-  flex-direction: row; align-items: center; gap: var(--s4);
+  flex-direction: row; align-items: center; gap: 14px;
 }
 .gt-pr-icon {
-  font-size: 1.8rem; line-height: 1;
-  width: 48px; height: 48px;
-  background: var(--surface-2);
+  font-size: 1.35rem; line-height: 1;
+  width: 38px; height: 38px;
+  background: var(--accent-soft);
+  color: var(--accent);
   border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.gt-pr-card.wide .gt-pr-icon { width: 44px; height: 44px; }
+.gt-pr-card:nth-child(2n) .gt-pr-icon {
+  background: var(--bg);
+  color: var(--text);
+}
+.gt-pr-card.wide .gt-pr-icon { width: 42px; height: 42px; }
 .gt-pr-info { min-width: 0; }
-.gt-pr-title { font-weight: 600; font-size: var(--fs-md); margin: 0 0 2px; }
-.gt-pr-desc { font-size: var(--fs-xs); color: var(--text-2); margin: 0; line-height: 1.4; }
-.gt-pr-section { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); letter-spacing: .08em; text-transform: uppercase; margin: var(--s5) 0 var(--s2); }
+.gt-pr-title { font-weight: 600; font-size: var(--fs-md); line-height: 1.25; margin: 0 0 2px; color: var(--text); }
+.gt-pr-desc { font-size: var(--fs-xs); color: var(--text-3); margin: 0; line-height: 1.35; }
+.gt-pr-section { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .08em; text-transform: uppercase; margin: var(--s5) 0 var(--s2); }
 `;
 
 function ensureStyle() {
@@ -107,14 +124,20 @@ export async function mount(container) {
   const root = document.createElement('div');
   root.className = 'gt-pr';
 
+  const header = document.createElement('header');
+  header.className = 'gt-pr-header';
+  const headText = document.createElement('div');
   const h1 = document.createElement('h1');
   h1.textContent = 'Практика';
-  root.append(h1);
-
   const sub = document.createElement('p');
   sub.className = 'gt-pr-sub';
-  sub.textContent = 'Выберите вид практики';
-  root.append(sub);
+  sub.textContent = 'Активные навыки · выберите режим';
+  headText.append(h1, sub);
+  const count = document.createElement('span');
+  count.className = 'gt-pr-count';
+  count.textContent = '8 режимов';
+  header.append(headText, count);
+  root.append(header);
 
   for (const { section, cards } of ITEMS) {
     const sec = document.createElement('div');

@@ -1,44 +1,76 @@
-/* German Trainer — Design Tokens (единственное место с raw-значениями) */
+/* German Trainer — Design Tokens (Juice design system) */
 :root {
   /* Фон и поверхности */
-  --bg: #FAFAF7;
-  --surface: #FFFFFF;
-  --surface-2: #F3F2EE;
+  --bg: #f2f4f8;
+  --bg-page: #fcfefe;
+  --surface: #ffffff;
+  --surface-2: #f6f9f9;
+  --surface-seg: #e7eaef;
+
+  /* Тёмные карточки счётчиков (Сегодня) */
+  --stat-card-bg: #1c2328;
+  --stat-card-num: #e5e7eb;
+  --stat-card-label: #9ca3af;
+  --stat-card-border: #252b2f;
 
   /* Текст */
-  --text: #1F2328;
-  --text-2: #5F6368;
-  --text-3: #8A8D91;
+  --text: #171c1f;
+  --text-word: #111111;
+  --text-2: #777777;
+  --text-3: #888888;
+  --text-tab: #aaaaaa;
 
   /* Границы */
-  --border: #E6E4DE;
-  --border-strong: #CFCCC4;
+  --border: #e7e9ec;
+  --border-hairline: #e9ecee;
+  --border-strong: #d5d9df;
 
-  /* Основной (чернильный) */
-  --primary: #1F2328;
-  --on-primary: #FFFFFF;
+  /* Основной (графитовый ink) */
+  --primary: #151b1f;
+  --primary-hover: #232b31;
+  --on-primary: #ffffff;
 
-  /* Акцент (терракота) */
-  --accent: #B4532A;
-  --accent-soft: #F6E7DE;
-  --on-accent: #FFFFFF;
+  /* Акцент (изумрудный) */
+  --accent: #176950;
+  --accent-text: #226e55;
+  --accent-bright: #34c28f;
+  --accent-track: #f4f8f6;
+  --accent-soft: #e7f4ef;
+  --accent-pill: #d8e6e0;
+  --accent-pill-soft: #edf8f5;
+  --accent-border: #d8e5e0;
+  --on-accent: #ffffff;
 
   /* Статусы */
-  --success: #3F7A57;
-  --success-soft: #E4F0E8;
-  --danger: #B3453D;
-  --danger-soft: #F7E4E2;
-  --warn: #9A6A12;
-  --warn-soft: #F5EBD3;
+  --success: #176950;
+  --success-soft: #e7f4ef;
+  --success-border: #d8e5e0;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --warn-border: #fde68a;
 
-  /* Артикли (сохраняем для Review) */
-  --der: #1F5FBF;
-  --die: #B3453D;
-  --das: #3F7A57;
+  /* Аудио-кнопка */
+  --audio-pink: #df8ca4;
+  --audio-bg: #fdf2f6;
+  --audio-border: #f5d5e0;
+
+  /* Артикли */
+  --der: #2563eb;
+  --der-bg: #eff6ff;
+  --die: #dc2626;
+  --die-bg: #fef2f2;
+  --das: #176950;
+  --das-bg: #e7f4ef;
 
   /* Скругления */
-  --radius: 12px;
-  --radius-sm: 8px;
+  --radius: 15px;
+  --radius-btn: 12px;
+  --radius-sm: 10px;
+  --radius-stat: 8px;
+  --radius-chip: 6px;
   --radius-pill: 999px;
 
   /* Шаг сетки */
@@ -46,26 +78,29 @@
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
-  --s5: 24px;
-  --s6: 32px;
-  --s7: 48px;
+  --s5: 20px;
+  --s6: 28px;
+  --s7: 44px;
 
   /* Типографика */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
   --fs-xs: 12px;
-  --fs-sm: 14px;
-  --fs-md: 16px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
   --fs-lg: 20px;
-  --fs-xl: 28px;
-  --fs-term: 44px;
-  --lh: 1.5;
-  --lh-read: 1.7;
+  --fs-xl: 26px;
+  --fs-term: 38px;
+  --lh: 1.45;
+  --lh-read: 1.65;
 
   /* Анимация */
   --dur: 150ms;
 
-  /* Тени (только для bottom-sheet) */
-  --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, .08);
+  /* Тени */
+  --shadow-card: 0 4px 12px rgba(23, 28, 31, 0.04);
+  --shadow-pill: 0 6px 14px rgba(23, 28, 31, 0.06);
+  --shadow-sheet: 0 -4px 24px rgba(23, 28, 31, 0.08);
+  --tabbar-bg: rgba(255, 255, 255, 0.94);
 
   /* Минимальная цель нажатия */
   --tap: 44px;
@@ -73,57 +108,112 @@
 
 /* Тёмная тема */
 :root[data-theme="dark"] {
-  --bg: #111312;
-  --surface: #181A19;
-  --surface-2: #1F2221;
-  --text: #ECEBE6;
-  --text-2: #A6A6A0;
-  --text-3: #7C7D78;
-  --border: #2A2D2B;
-  --border-strong: #3A3E3B;
-  --primary: #ECEBE6;
-  --on-primary: #111312;
-  --accent: #E58B5C;
-  --accent-soft: #3A271D;
-  --on-accent: #111312;
-  --success: #6FB48A;
-  --success-soft: #1D2D24;
-  --danger: #E07A70;
-  --danger-soft: #3A2220;
-  --warn: #D4A24A;
-  --warn-soft: #33290F;
-  --der: #7AB0FF;
-  --die: #E07A70;
-  --das: #6FB48A;
-  --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, .4);
+  --bg: #0f1316;
+  --bg-page: #0b0e11;
+  --surface: #171c1f;
+  --surface-2: #1f262b;
+  --surface-seg: #1c2227;
+  --stat-card-bg: #1c2328;
+  --stat-card-num: #f1f4f6;
+  --stat-card-label: #9ca3af;
+  --stat-card-border: #2b343c;
+  --text: #f1f4f6;
+  --text-word: #ffffff;
+  --text-2: #9ba5ae;
+  --text-3: #727d87;
+  --text-tab: #78838d;
+  --border: #262e34;
+  --border-hairline: #21282e;
+  --border-strong: #343f48;
+  --primary: #f1f4f6;
+  --primary-hover: #dce2e7;
+  --on-primary: #151b1f;
+  --accent: #34c28f;
+  --accent-text: #4ad4a1;
+  --accent-bright: #34c28f;
+  --accent-track: #1a2824;
+  --accent-soft: #142f26;
+  --accent-pill: #183a2f;
+  --accent-pill-soft: #122821;
+  --accent-border: #234c3e;
+  --on-accent: #0c1713;
+  --success: #34c28f;
+  --success-soft: #142f26;
+  --success-border: #234c3e;
+  --danger: #f87171;
+  --danger-soft: #31191b;
+  --danger-border: #5b2528;
+  --warn: #fbbf24;
+  --warn-soft: #2e2412;
+  --warn-border: #4d3b1b;
+  --audio-pink: #f09bb4;
+  --audio-bg: #2c1b23;
+  --audio-border: #4d2c3b;
+  --der: #60a5fa;
+  --der-bg: #17253d;
+  --die: #f87171;
+  --die-bg: #31191b;
+  --das: #34c28f;
+  --das-bg: #142f26;
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-pill: 0 6px 16px rgba(0, 0, 0, 0.32);
+  --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, 0.45);
+  --tabbar-bg: rgba(23, 28, 31, 0.92);
 }
 
 /* Системная тёмная — те же значения */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111312;
-    --surface: #181A19;
-    --surface-2: #1F2221;
-    --text: #ECEBE6;
-    --text-2: #A6A6A0;
-    --text-3: #7C7D78;
-    --border: #2A2D2B;
-    --border-strong: #3A3E3B;
-    --primary: #ECEBE6;
-    --on-primary: #111312;
-    --accent: #E58B5C;
-    --accent-soft: #3A271D;
-    --on-accent: #111312;
-    --success: #6FB48A;
-    --success-soft: #1D2D24;
-    --danger: #E07A70;
-    --danger-soft: #3A2220;
-    --warn: #D4A24A;
-    --warn-soft: #33290F;
-    --der: #7AB0FF;
-    --die: #E07A70;
-    --das: #6FB48A;
-    --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, .4);
+    --bg: #0f1316;
+    --bg-page: #0b0e11;
+    --surface: #171c1f;
+    --surface-2: #1f262b;
+    --surface-seg: #1c2227;
+    --stat-card-bg: #1c2328;
+    --stat-card-num: #f1f4f6;
+    --stat-card-label: #9ca3af;
+    --stat-card-border: #2b343c;
+    --text: #f1f4f6;
+    --text-word: #ffffff;
+    --text-2: #9ba5ae;
+    --text-3: #727d87;
+    --text-tab: #78838d;
+    --border: #262e34;
+    --border-hairline: #21282e;
+    --border-strong: #343f48;
+    --primary: #f1f4f6;
+    --primary-hover: #dce2e7;
+    --on-primary: #151b1f;
+    --accent: #34c28f;
+    --accent-text: #4ad4a1;
+    --accent-bright: #34c28f;
+    --accent-track: #1a2824;
+    --accent-soft: #142f26;
+    --accent-pill: #183a2f;
+    --accent-pill-soft: #122821;
+    --accent-border: #234c3e;
+    --on-accent: #0c1713;
+    --success: #34c28f;
+    --success-soft: #142f26;
+    --success-border: #234c3e;
+    --danger: #f87171;
+    --danger-soft: #31191b;
+    --danger-border: #5b2528;
+    --warn: #fbbf24;
+    --warn-soft: #2e2412;
+    --warn-border: #4d3b1b;
+    --audio-pink: #f09bb4;
+    --audio-bg: #2c1b23;
+    --audio-border: #4d2c3b;
+    --der: #60a5fa;
+    --der-bg: #17253d;
+    --die: #f87171;
+    --die-bg: #31191b;
+    --das: #34c28f;
+    --das-bg: #142f26;
+    --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-pill: 0 6px 16px rgba(0, 0, 0, 0.32);
+    --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, 0.45);
+    --tabbar-bg: rgba(23, 28, 31, 0.92);
   }
 }
-

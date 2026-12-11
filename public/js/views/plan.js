@@ -11,33 +11,50 @@ const CSS = `
   margin: 0 0 var(--s4);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--shadow-card);
 }
-.gt-plan h2 { font-size: var(--fs-md); margin: 0 0 var(--s2); font-weight: 600; }
-.gt-plan progress { width: 100%; height: 6px; margin: var(--s2) 0 var(--s3); accent-color: var(--accent); }
-.gt-plan ul { list-style: none; margin: 0; padding: 0; }
+.gt-plan-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s3); }
+.gt-plan h2 { font-size: var(--fs-md); margin: 0; font-weight: 600; }
+.gt-plan-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent-pill); color: var(--accent-text);
+  font-size: var(--fs-xs); font-weight: 600;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+}
+.gt-plan progress { width: 100%; height: 5px; margin: 0 0 var(--s3); accent-color: var(--accent); display: block; }
+.gt-plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .gt-plan li a {
   display: flex;
   gap: var(--s3);
   align-items: center;
   min-height: var(--tap);
-  padding: var(--s2) 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: inherit;
   text-decoration: none;
-  border-top: 1px solid var(--border);
+  transition: background var(--dur);
 }
-.gt-plan li:first-child a { border-top: 0; }
+.gt-plan li a:hover { background: var(--accent-soft); }
 .gt-plan .mark {
   flex: 0 0 24px;
-  text-align: center;
-  font-size: var(--fs-md);
-  color: var(--accent);
+  height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-xs);
+  background: var(--border-hairline);
+  color: var(--text-2);
   font-weight: 700;
 }
-.gt-plan .body { flex: 1; }
+.gt-plan li.done .mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.gt-plan .body { flex: 1; min-width: 0; }
 .gt-plan .ttl { font-weight: 600; font-size: var(--fs-sm); }
 .gt-plan .done .ttl { text-decoration: line-through; color: var(--text-3); }
 .gt-plan .sub { font-size: var(--fs-xs); color: var(--text-2); }
-.gt-plan .min { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--text-3); }
+.gt-plan .min { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; }
 `;
 
 function ensureStyle() {
@@ -61,15 +78,16 @@ export function renderPlan(box, plan) {
   const items = Array.isArray(plan && plan.items) ? plan.items : [];
   const total = num(plan && plan.total_tasks) || items.length;
   const done = num(plan && plan.done_tasks) || items.filter((i) => i && i.done).length;
-  const wrap = h('section', { class: 'gt-plan', 'aria-label': 'Чек-лист на сегодня' },
-    h('h2', { text: 'Задачи на сегодня' }));
+  const wrap = h('section', { class: 'gt-plan', 'aria-label': 'Чек-лист на сегодня' });
   if (!items.length) {
-    wrap.append(h('p', { class: 'muted', text: 'Список задач пока пуст.' }));
+    wrap.append(h('h2', { text: 'План на сегодня' }), h('p', { class: 'muted', text: 'Список задач пока пуст.' }));
     box.append(wrap);
     return;
   }
   wrap.append(
-    h('div', { class: 'sub', text: `Выполнено задач: ${done} из ${total}` }),
+    h('div', { class: 'gt-plan-head' },
+      h('h2', { text: 'План на сегодня' }),
+      h('span', { class: 'gt-plan-pill', text: `${done} из ${total}` })),
     h('progress', { max: Math.max(total, 1), value: Math.min(done, Math.max(total, 1)), 'aria-label': 'Выполнение чек-листа' })
   );
   const ul = h('ul');

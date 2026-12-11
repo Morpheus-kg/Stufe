@@ -1,4 +1,4 @@
-/* German Trainer — app.css: импорт системы + вью-специфические правила */
+/* German Trainer — app.css (Juice design system + view rules) */
 @import url("tokens.css");
 @import url("base.css");
 @import url("components.css");
@@ -6,38 +6,119 @@
 /* ═══ МАРШРУТЫ / ОБОЛОЧКА ══════════════════════════════════════════════════ */
 
 body[data-route="review"] #view { padding-bottom: var(--s5); }
-body[data-route="login"]  #view { padding-top: 12vh; }
+body[data-route="login"]  #view { padding-top: 10vh; }
 body[data-route="review"] #tabbar { display: none; }
 
 /* ═══ СЕГОДНЯ ═══════════════════════════════════════════════════════════════ */
 
+.today-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.flag-de {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  display: inline-flex;
+  flex-direction: column;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+}
+.flag-de span { flex: 1; }
+.flag-de .f-blk { background: #111111; }
+.flag-de .f-red { background: #dc143c; }
+.flag-de .f-gld { background: #f4c430; }
+
+.streak-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.meta-pill.emerald {
+  background: var(--accent-pill-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.date-block {
+  margin-bottom: var(--s4);
+}
+.date-block h1 {
+  margin-bottom: 2px;
+}
+.screen-date {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  margin: 0;
+}
+
+/* 4 тёмных счётчика (как в Juice) */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--s3);
+  gap: 10px;
   margin-bottom: var(--s4);
 }
 
 .stat {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--s4) var(--s3);
-  text-align: center;
+  background: var(--stat-card-bg);
+  border: 1px solid var(--stat-card-border);
+  border-radius: var(--radius-stat);
+  padding: 14px 14px 13px;
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: 4px;
+  text-align: left;
 }
 
 .stat b {
   display: block;
   font-size: var(--fs-xl);
-  color: var(--accent);
-  font-weight: 800;
-  line-height: 1;
+  color: var(--stat-card-num);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.stat.is-done b {
+  color: var(--accent-bright);
 }
 
-.stat span { font-size: var(--fs-xs); color: var(--text-3); }
+.stat span {
+  font-size: var(--fs-xs);
+  color: var(--stat-card-label);
+}
 
 /* ═══ ПОВТОРЕНИЕ ════════════════════════════════════════════════════════════ */
 
@@ -50,14 +131,27 @@ body[data-route="review"] #tabbar { display: none; }
   margin-bottom: var(--s2);
 }
 
-/* Прогресс-бар в review: 4px вверху */
-.review-top + .progress { margin-bottom: var(--s4); }
+.review-counter {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.review-top + .progress {
+  margin-bottom: var(--s3);
+}
+
+.review-seg {
+  width: 100%;
+  margin-bottom: var(--s3);
+}
 
 .big-term {
   font-size: var(--fs-term);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 
@@ -65,25 +159,51 @@ body[data-route="review"] #tabbar { display: none; }
 .article-die { color: var(--die); }
 .article-das { color: var(--das); }
 
+.article-legend {
+  display: flex;
+  gap: 4px;
+}
+.art-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.art-chip.der { color: var(--der); background: var(--der-bg); }
+.art-chip.die { color: var(--die); background: var(--die-bg); }
+.art-chip.das { color: var(--das); background: var(--das-bg); }
+
 .translation  { font-size: var(--fs-lg); color: var(--text-2); }
-.prompt       { font-size: var(--fs-xl); font-weight: 600; margin: var(--s3) 0; overflow-wrap: anywhere; }
+.prompt       { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: var(--s2) 0; overflow-wrap: anywhere; color: var(--text); }
 .prompt.cloze { font-size: var(--fs-lg); font-weight: 500; line-height: var(--lh-read); }
 .blank        { color: var(--accent); font-weight: 700; margin: 0 2px; }
-.example      { border-left: 2px solid var(--border-strong); padding-left: var(--s3); color: var(--text-2); font-size: var(--fs-sm); }
+.example      { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-size: var(--fs-sm); }
 .hint         { min-height: 1.4em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--fs-sm); color: var(--text-3); }
-.answer       { text-align: center; font-size: var(--fs-lg); }
+.answer       { text-align: center; font-size: var(--fs-md); }
 
-.keypad   { display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
-.key      { min-width: var(--tap); font-size: var(--fs-lg); font-weight: 500; }
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.key {
+  min-height: 36px;
+  padding: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-stat);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
 
 .actions      { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--s2); }
 .article-row  { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-.article-btn  { min-height: 56px; font-size: var(--fs-lg); font-weight: 700; border-width: 2px; }
-.art-der      { color: var(--der); border-color: var(--der); }
-.art-die      { color: var(--die); border-color: var(--die); }
-.art-das      { color: var(--das); border-color: var(--das); }
+.article-btn  { min-height: 54px; font-size: var(--fs-lg); font-weight: 700; border-width: 1.5px; }
+.art-der      { color: var(--der); border-color: var(--der); background: var(--der-bg); }
+.art-die      { color: var(--die); border-color: var(--die); background: var(--die-bg); }
+.art-das      { color: var(--das); border-color: var(--das); background: var(--das-bg); }
 
-.next-btn { margin-top: var(--s3); }
+.next-btn { margin-top: var(--s3); min-height: 48px; }
 
 /* ═══ HANDS-FREE ГОЛОСОВОЙ РЕЖИМ ════════════════════════════════════════════ */
 
@@ -125,7 +245,7 @@ body[data-route="review"] #tabbar { display: none; }
   animation: hf-pulse 1.4s ease-in-out infinite;
 }
 .hf-st-speaking {
-  background: var(--surface-2);
+  background: var(--der-bg);
   border-color: var(--der);
   color: var(--der);
 }
@@ -163,7 +283,7 @@ body[data-route="review"] #tabbar { display: none; }
 }
 
 .hf-big-btn {
-  min-height: 64px;
+  min-height: 60px;
   font-size: var(--fs-md);
   font-weight: 600;
   flex: 1;
@@ -211,7 +331,7 @@ body[data-route="review"] #tabbar { display: none; }
 }
 
 .lt-ok {
-  border-color: var(--success);
+  border-color: var(--success-border);
   background: var(--success-soft);
   color: var(--text);
 }
@@ -223,7 +343,6 @@ body[data-route="review"] #tabbar { display: none; }
 /* ═══ КАРТОЧКИ / STAGING ════════════════════════════════════════════════════ */
 
 .list-item {
-  /* переопределяем компонент: list-item без border-radius (список-строки) */
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -231,13 +350,13 @@ body[data-route="review"] #tabbar { display: none; }
 }
 
 .list-item:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-.list-item:last-child  { border-radius: 0 0 var(--radius) var(--radius); border-bottom: 1px solid var(--border); }
+.list-item:last-child  { border-radius: 0 0 var(--radius) var(--radius); border-bottom: 1px solid var(--border-hairline); }
 
 /* ═══ ТЕКСТЫ / ЧИТАЛКА / АУДИРОВАНИЕ ═══════════════════════════════════════ */
 
 .reading-text,
 .reader-line {
-  font-size: 18px;
+  font-size: 17px;
   line-height: var(--lh-read);
   max-width: 62ch;
   margin-bottom: var(--s3);
@@ -249,7 +368,6 @@ body[data-route="review"] #tabbar { display: none; }
   text-underline-offset: 3px;
 }
 
-/* Варианты ответа в читалке */
 .quiz-option {
   display: flex;
   align-items: center;
@@ -266,18 +384,18 @@ body[data-route="review"] #tabbar { display: none; }
   width: 100%;
   transition: background var(--dur), border-color var(--dur);
 }
-.quiz-option:hover         { background: var(--surface-2); }
+.quiz-option:hover { background: var(--surface-2); }
 .quiz-option[aria-selected="true"],
-.quiz-option.selected      { border-color: var(--accent); background: var(--accent-soft); }
-.quiz-option.correct       { border-color: var(--success); background: var(--success-soft); }
-.quiz-option.wrong         { border-color: var(--danger);  background: var(--danger-soft); }
+.quiz-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+.quiz-option.correct  { border-color: var(--success); background: var(--success-soft); }
+.quiz-option.wrong    { border-color: var(--danger);  background: var(--danger-soft); }
 
 /* ═══ ПЕРЕВОД / ПЕРЕСКАЗ / ПИСЬМО / ГОВОРЕНИЕ / ЧИСЛА ══════════════════════ */
 
 .task-screen {
   display: flex;
   flex-direction: column;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .task-screen .task-prompt {
@@ -288,7 +406,7 @@ body[data-route="review"] #tabbar { display: none; }
 
 .score-big {
   font-size: var(--fs-term);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
   line-height: 1;
 }
@@ -299,25 +417,22 @@ body[data-route="review"] #tabbar { display: none; }
   align-items: center;
   gap: var(--s3);
   padding: var(--s3) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-hairline);
   font-size: var(--fs-sm);
 }
 .criteria-list li:last-child { border-bottom: 0; }
-
 .criteria-bar { flex: 1; }
 
 /* ═══ СТАТИСТИКА / НАВЫКИ ═══════════════════════════════════════════════════ */
 
-.stat-num  { font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
-.stat-label { font-size: var(--fs-xs); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-num   { font-size: var(--fs-xl); font-weight: 600; color: var(--text); }
+.stat-label { font-size: var(--fs-xs); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
 
-/* Кольцо (SVG ring снаружи) */
 .ring-wrap { display: flex; align-items: center; gap: var(--s5); }
 
-/* Тонкий бар статистики */
 .thin-bar {
-  height: 4px;
-  background: var(--border);
+  height: 5px;
+  background: var(--accent-track);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -329,9 +444,8 @@ body[data-route="review"] #tabbar { display: none; }
 
 /* ═══ НАСТРОЙКИ / ПРОФИЛЬ / АДМИН ══════════════════════════════════════════ */
 
-/* Секции как in settings.js (gt-se-card → card-box) */
-.gt-se { max-width: 720px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s6); }
-.gt-se h1 { font-size: var(--fs-xl); margin: var(--s2) 0 var(--s3); }
+.gt-se { max-width: 540px; margin: 0 auto; padding: var(--s2) 0 var(--s6); }
+.gt-se h1 { font-size: var(--fs-xl); margin: var(--s1) 0 var(--s3); }
 .gt-se h2 { font-size: var(--fs-md); margin: 0 0 var(--s2); }
 .gt-se h3 { font-size: var(--fs-sm); margin: var(--s4) 0 var(--s2); color: var(--text-2); }
 
@@ -342,6 +456,7 @@ body[data-route="review"] #tabbar { display: none; }
   margin: 0 0 var(--s3);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--shadow-card);
 }
 
 .gt-se-field { margin: 0 0 var(--s3); }
@@ -355,9 +470,9 @@ body[data-route="review"] #tabbar { display: none; }
   min-height: var(--tap);
   font-size: var(--fs-md);
   padding: var(--s2) var(--s3);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   appearance: none;
   -webkit-appearance: none;
@@ -368,25 +483,26 @@ body[data-route="review"] #tabbar { display: none; }
   width: 100%;
   min-height: var(--tap);
   margin: 0 0 var(--s2);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   color: var(--text-2);
 }
 
 .gt-se button {
   min-height: var(--tap);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   padding: var(--s2) var(--s4);
   margin: var(--s1) var(--s2) var(--s1) 0;
   cursor: pointer;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text);
   font: inherit;
   transition: background var(--dur), border-color var(--dur);
 }
 .gt-se button:hover    { background: var(--surface-2); }
-.gt-se button:disabled { opacity: .4; cursor: default; }
+.gt-se button:disabled { opacity: .45; cursor: default; }
 
 .gt-se-check,
 .gt-se-radio {
@@ -399,16 +515,16 @@ body[data-route="review"] #tabbar { display: none; }
 .gt-se-check input,
 .gt-se-radio input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--accent); }
 
-.gt-se-muted { color: var(--text-3); font-size: var(--fs-sm); }
+.gt-se-muted { color: var(--text-3); font-size: var(--fs-xs); }
 .gt-se-msg   { margin: var(--s2) 0; min-height: 1.2em; font-size: var(--fs-sm); }
-.gt-se-err   { color: var(--danger); }
+.gt-se-err   { color: var(--danger); font-weight: 600; }
 .gt-se-list  { margin: var(--s2) 0; padding-left: var(--s5); font-size: var(--fs-sm); }
-.gt-se progress { width: 100%; height: 10px; margin: var(--s2) 0; accent-color: var(--accent); }
+.gt-se progress { width: 100%; height: 6px; margin: var(--s2) 0; accent-color: var(--accent); }
 
 /* ═══ ЛОГИН / СМЕНА ПАРОЛЯ ══════════════════════════════════════════════════ */
 
 .login-wrap {
-  max-width: 360px;
+  max-width: 380px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -421,8 +537,7 @@ body[data-route="review"] #tabbar { display: none; }
   margin-bottom: var(--s2);
 }
 
-/* ═══ ПРАКТИКА (выравнивание по токенам, без реструктуризации) ═════════════ */
+/* ═══ ПРАКТИКА ═════════════════════════════════════════════════════════════ */
 
-/* Таблица практики */
 .practice-table th,
 .practice-table td { padding: var(--s2) var(--s3); }

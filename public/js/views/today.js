@@ -81,36 +81,47 @@ export async function mount(container) {
     const streakCount = num(s.streak || done.streak || 0);
     const minutesDone = num(done.minutes || 0);
 
-    const statsSmall = h('div', { class: 'row', style: 'gap: var(--s4); margin-bottom: var(--s4); font-size: var(--fs-sm);' },
-      h('span', { class: 'muted' }, 'Серия дней: ', h('strong', { class: 'stat-num', style: 'font-size: var(--fs-md);', text: String(streakCount) })),
-      h('span', { class: 'muted' }, 'Минут сегодня: ', h('strong', { class: 'stat-num', style: 'font-size: var(--fs-md);', text: String(minutesDone) })),
+    const header = h('header', { class: 'today-header' },
+      h('div', { class: 'brand-row' },
+        h('span', { class: 'brand-name', text: 'Deutsch' }),
+        h('span', { class: 'flag-de', 'aria-label': 'Немецкий язык' },
+          h('span', { class: 'f-blk' }),
+          h('span', { class: 'f-red' }),
+          h('span', { class: 'f-gld' }),
+        ),
+      ),
+      h('div', { class: 'streak-group' },
+        h('span', { class: 'meta-pill emerald', title: 'Серия дней', text: `🔥 ${streakCount} дн.` }),
+        h('span', { class: 'meta-pill', title: 'Минут сегодня', text: `⏱ ${minutesDone} мин` }),
+      ),
     );
 
     const startBtn = queueLen > 0
       ? h('button', {
           class: 'btn primary block lg',
           type: 'button',
-          style: 'margin-top: var(--s4);',
-          text: `Начать карточки (${queueLen})`,
+          text: `Начать карточки (${queueLen}) →`,
           onclick: () => navigate('#/review'),
         })
-      : h('div', { class: 'card-box center stack', style: 'margin-top: var(--s4);' },
+      : h('div', { class: 'card-box center stack' },
           h('p', { text: 'Карточки на сегодня выполнены.' }),
           h('button', { class: 'btn sm', type: 'button', text: 'Добавить слово', onclick: () => navigate('#/cards') }),
         );
 
     container.replaceChildren(
-      h('h1', { text: 'Сегодня' }),
-      h('p', { class: 'muted', style: 'margin-bottom: var(--s3);', text: formatDate(s.date) }),
+      header,
+      h('div', { class: 'date-block' },
+        h('h1', { text: 'Сегодня' }),
+        h('p', { class: 'screen-date', text: formatDate(s.date) }),
+      ),
       info.offline ? h('div', { class: 'banner', text: 'Нет связи: показана сохранённая сессия. Ответы отправятся позже.' }) : null,
-      statsSmall,
-      planBox,
-      h('div', { class: 'stat-grid', style: 'margin-top: var(--s4);' },
+      h('div', { class: 'stat-grid' },
         h('div', { class: 'stat' }, h('b', { text: String(num(counts.due)) }), h('span', { text: 'К повторению' })),
         h('div', { class: 'stat' }, h('b', { text: String(num(counts.new)) }), h('span', { text: 'Новых' })),
         h('div', { class: 'stat' }, h('b', { text: String(num(counts.total)) }), h('span', { text: 'Всего в очереди' })),
-        h('div', { class: 'stat' }, h('b', { text: String(num(done.reviews)) }), h('span', { text: 'Сделано сегодня' }))
+        h('div', { class: 'stat is-done' }, h('b', { text: String(num(done.reviews)) }), h('span', { text: 'Сделано сегодня' }))
       ),
+      planBox,
       startBtn
     );
 

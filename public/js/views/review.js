@@ -132,7 +132,7 @@ function fallbackBatchResult(out, result) {
   for (const it of items) {
     if (!it || typeof it !== 'object') continue;
     out.append(h('div', { class: 'card-box stack' },
-      h('div', { class: 'muted', text: `Предложение ${Number(it.idx) || ''}: ${it.answered ? it.score + ' / 100' : 'нет ответа'}` }),
+      h('div', { class: 'muted', text: `Предложение ${Number(it.idx) + 1}: ${it.answered ? it.score + ' / 100' : 'нет ответа'}` }),
       it.corrected ? h('div', { lang: 'de', text: String(it.corrected) }) : null,
       it.comment_ru ? h('div', { class: 'muted', text: String(it.comment_ru) }) : null));
   }
@@ -165,15 +165,30 @@ function renderDiff(diff) {
   return wrap;
 }
 
+function renderExpectedTerm(expected, card) {
+  const art = card && ['der', 'die', 'das'].includes(card.article) ? card.article : '';
+  const low = String(expected || '').toLowerCase();
+  if (art && low.startsWith(art + ' ')) {
+    const rest = expected.slice(art.length);
+    return h('div', { class: 'fb-expected-term', lang: 'de' },
+      h('span', { class: 'article-' + art, text: art }),
+      rest
+    );
+  }
+  return h('div', { class: 'fb-expected-term', lang: 'de', text: expected });
+}
+
 function buildFeedback({ result, note, expected, diff, card }) {
   const titles = { correct: '✓ Верно', almost: '≈ Почти верно', wrong: '✗ Неверно' };
   const box = h('div', { class: 'feedback ' + result, role: 'status' }, h('div', { class: 'fb-title', text: titles[result] }));
   if (note) box.append(h('div', { class: 'fb-note', text: note }));
   if (expected) {
-    box.append(h('div', { class: 'fb-expected row wrap' },
-      h('span', { class: 'muted', text: 'Правильно:' }),
-      h('strong', { lang: 'de', text: expected }),
-      h('button', { class: 'btn small ghost', type: 'button', 'aria-label': 'Озвучить ответ', text: '🔊', onclick: () => { speakText(expected); } })
+    box.append(h('div', { class: 'fb-expected' },
+      h('div', null,
+        h('div', { class: 'muted', style: 'font-size: var(--fs-xs);', text: result === 'correct' ? 'Ответ' : 'Правильно:' }),
+        renderExpectedTerm(expected, card),
+      ),
+      h('button', { class: 'btn sm ghost audio-btn', type: 'button', 'aria-label': 'Озвучить ответ', text: '🔊', onclick: () => { speakText(expected); } })
     ));
   }
   if (diff.some((d) => d && d.t && d.t !== 'same')) box.append(renderDiff(diff));
@@ -362,8 +377,7 @@ export async function mount(container) {
 
     container.replaceChildren(
       h('div', { class: 'review-top' },
-        counter,
-        h('div', { class: 'seg', role: 'group', 'aria-label': 'Сложность' }, chipBtns),
+        h('span', { class: 'review-counter' }, counter),
         h('div', { class: 'row gap-xs wrap' },
           hfBtn,
           h('button', {
@@ -397,6 +411,7 @@ export async function mount(container) {
           })
         )),
       h('div', { class: 'progress' }, barFill),
+      h('div', { class: 'seg review-seg', role: 'group', 'aria-label': 'Сложность' }, chipBtns),
       voiceHint,
       stage
     );
@@ -421,7 +436,7 @@ export async function mount(container) {
         let finished = false;
         let tick = null;
 
-        const cd = secs > 0 ? h('button', { class: 'btn small ghost block', type: 'button', 'aria-pressed': 'false', onclick: togglePause }) : null;
+        const cd = secs > 0 ? h('button', { class: 'btn sm ghost block', type: 'button', 'aria-pressed': 'false', onclick: togglePause }) : null;
         function paintCd() {
           if (!cd) return;
           if (paused) cd.textContent = '⏸ Пауза — нажмите, чтобы продолжить';
@@ -443,7 +458,7 @@ export async function mount(container) {
         stopLearn = (val = false) => go(val);
 
         const sayBtn = (label, text) => (text
-          ? h('button', { class: 'btn small', type: 'button', text: '🔊 ' + label, 'aria-label': 'Озвучить: ' + label, onclick: () => { speakText(text); } })
+          ? h('button', { class: 'btn sm', type: 'button', text: '🔊 ' + label, 'aria-label': 'Озвучить: ' + label, onclick: () => { speakText(text); } })
           : null);
         const art = ['der', 'die', 'das'].includes(card.article) ? card.article : 'none';
         stage.replaceChildren(
@@ -499,11 +514,13 @@ export async function mount(container) {
     function showFeedbackAndRate({ result, note, expected, diff, card, auto, usedHints }) {
       return new Promise((resolve) => {
         const shownAt = performance.now();
-        const autoMs = clampInt(state.settings.auto_next_ms, 0, 5000, 900);
+        const autoMs = clampInt(state.settings.auto_next_ms, 0, 15000, 5000);
         let selected = auto;
         let finished = false;
         let autoTimer = null;
+        let autoTick = null;
         let bar = null;
+        let countdownEl = null;
 
         const chip = h('span', { class: 'chip accent' });
         const paintChip = () => {
@@ -515,7 +532,7 @@ export async function mount(container) {
         }));
         const ratingRow = h('div', { class: 'rating-row', hidden: true }, btns);
         const changeBtn = h('button', {
-          class: 'btn small ghost', type: 'button', text: 'изменить', 'aria-expanded': 'false', title: 'Клавиши 1–4',
+          class: 'btn sm ghost', type: 'button', text: 'изменить', 'aria-expanded': 'false', title: 'Клавиши 1–4',
           onclick: () => {
             ratingRow.hidden = !ratingRow.hidden;
             changeBtn.setAttribute('aria-expanded', String(!ratingRow.hidden));
@@ -525,7 +542,9 @@ export async function mount(container) {
 
         function cancelAuto() {
           if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+          if (autoTick) { clearInterval(autoTick); autoTick = null; }
           if (bar) { bar.remove(); bar = null; }
+          if (countdownEl) { countdownEl.remove(); countdownEl = null; }
         }
         function select(n) {
           selected = n;
@@ -536,6 +555,8 @@ export async function mount(container) {
         function finish() {
           if (finished) return;
           finished = true;
+          learnedBtn.disabled = true;
+          next.disabled = true;
           stopFeedback = null;
           cancelAuto();
           stage.removeEventListener('pointerdown', cancelAuto);
@@ -545,6 +566,8 @@ export async function mount(container) {
         stopFeedback = (val = null) => {
           if (finished) return;
           finished = true;
+          learnedBtn.disabled = true;
+          next.disabled = true;
           stopFeedback = null;
           cancelAuto();
           stage.removeEventListener('pointerdown', cancelAuto);
@@ -553,7 +576,7 @@ export async function mount(container) {
         };
 
         const learnedBtn = h('button', {
-          class: 'btn small ghost', type: 'button', text: '✓ Уже знаю (выучено)',
+          class: 'btn sm ghost known-btn', type: 'button', text: '✓ Уже знаю (выучено)',
           title: 'Пометить карточку как полностью выученную',
           onclick: () => {
             selected = 'learned';
@@ -564,7 +587,7 @@ export async function mount(container) {
         const next = h('button', { class: 'btn primary block next-btn', type: 'button', text: 'Далее', onclick: finish });
         stage.append(
           buildFeedback({ result, note, expected, diff, card }),
-          h('div', { class: 'row wrap' }, chip, changeBtn, learnedBtn),
+          h('div', { class: 'row wrap fb-rating-bar' }, chip, changeBtn, learnedBtn),
           ratingRow,
           next
         );
@@ -573,15 +596,31 @@ export async function mount(container) {
 
         // Верный ответ — следующая карточка через auto_next_ms; касание отменяет таймер
         if (result === 'correct' && usedHints < MAX_HINT_STEP && autoMs > 0) {
+          let remainingSec = Math.ceil(autoMs / 1000);
+          countdownEl = h('div', {
+            class: 'fb-countdown muted',
+            role: 'status',
+            'aria-live': 'off',
+            text: `⏱ Автопереход через ${remainingSec} с · коснитесь, чтобы остановить`,
+          });
           const fill = h('div', { class: 'progress-fill' });
-          bar = h('div', { class: 'progress' }, fill);
-          next.after(bar);
+          bar = h('div', { class: 'progress countdown-track' }, fill);
+          next.before(countdownEl, bar);
           fill.style.transition = 'none';
-          fill.style.width = '0';
+          fill.style.width = '100%';
           requestAnimationFrame(() => requestAnimationFrame(() => {
             fill.style.transition = `width ${autoMs}ms linear`;
-            fill.style.width = '100%';
+            fill.style.width = '0%';
           }));
+          autoTick = setInterval(() => {
+            if (finished) return;
+            remainingSec = Math.max(0, remainingSec - 1);
+            if (countdownEl) {
+              countdownEl.textContent = remainingSec > 0
+                ? `⏱ Автопереход через ${remainingSec} с · коснитесь, чтобы остановить`
+                : '⏱ Переход к следующей карточке…';
+            }
+          }, 1000);
           autoTimer = setTimeout(finish, autoMs);
           stage.addEventListener('pointerdown', cancelAuto);
         }
@@ -880,7 +919,9 @@ export async function mount(container) {
 
       const expected = expectedFor(mod, item, userAnswer, usedDiff);
       let g = null;
-      try { g = gradeTyped(userAnswer, expected); } catch { g = null; }
+      if (userAnswer.trim().length > 0) {
+        try { g = gradeTyped(userAnswer, expected); } catch { g = null; }
+      }
       const note = g && typeof g.note === 'string' ? g.note : '';
       const diff = g && Array.isArray(g.diff) ? g.diff : [];
 
@@ -930,52 +971,10 @@ export async function mount(container) {
       const basket = basketLoad();
       const n = basket.length;
       const requests = Math.ceil(n / BATCH_CHUNK);
-      const label = `🤖 Проверить ИИ: ${n} ${ruPlural(n, 'предложение', 'предложения', 'предложений')} (${requests} ${ruPlural(requests, 'запрос', 'запроса', 'запросов')})`;
+      const label = `Проверить ${n} ${ruPlural(n, 'предложение', 'предложения', 'предложений')} (${requests} ${ruPlural(requests, 'запрос', 'запроса', 'запросов')} ИИ)`;
       const errEl = h('p', { class: 'error', role: 'alert', hidden: true });
       const out = h('div', { class: 'stack' });
-      const ltOut = h('div', { class: 'stack' });
-      const provSel = h('select', { class: 'input', 'aria-label': 'Модель ИИ для проверки предложений' }, [
-        ['auto', 'ИИ: Авто (цепочка + резерв)'],
-        ['gemini:strong', 'Gemini Strong'],
-        ['gemini:fast', 'Gemini Fast'],
-        ['groq:strong', 'Groq Strong'],
-        ['groq:fast', 'Groq Fast'],
-        ['openrouter', 'OpenRouter'],
-      ].map(([v, t]) => h('option', { value: v, text: t })));
       const btn = h('button', { class: 'btn primary block', type: 'button', text: label });
-      const ltBtn = h('button', { class: 'btn block', type: 'button', text: '⚡ Быстрая проверка LanguageTool (без ИИ)' });
-
-      ltBtn.addEventListener('click', async () => {
-        if (ltBtn.disabled) return;
-        const current = basketLoad();
-        if (!current.length) return;
-        ltBtn.disabled = true;
-        ltBtn.textContent = 'Проверяем через LanguageTool…';
-        ltOut.replaceChildren();
-        try {
-          const [{ languageToolService }, { renderLanguageToolPanel }] = await Promise.all([
-            import('../services/languagetool_service.js'),
-            import('../ui/lt_panel.js'),
-          ]);
-          for (let i = 0; i < current.length; i += 1) {
-            const e = current[i];
-            const host = h('div', { class: 'stack' });
-            const res = await languageToolService.check(e.answer, { language: 'de-DE' });
-            renderLanguageToolPanel(host, { text: e.answer, result: res });
-            ltOut.append(
-              h('div', { class: 'card-box stack' },
-                h('div', { class: 'muted', text: `№${i + 1}: ${e.source}` }),
-                e.reference ? h('div', { class: 'muted', lang: 'de', text: `Образец: ${e.reference}` }) : null,
-                host)
-            );
-          }
-        } catch {
-          toast('LanguageTool сейчас недоступен');
-        } finally {
-          ltBtn.disabled = false;
-          ltBtn.textContent = '⚡ Быстрая проверка LanguageTool (без ИИ)';
-        }
-      });
 
       btn.addEventListener('click', async () => {
         if (btn.disabled) return;
@@ -989,23 +988,15 @@ export async function mount(container) {
           card_id: e.card_id,
         }));
         btn.disabled = true;
+        btn.textContent = 'Проверяем…';
         errEl.hidden = true;
-        const t0 = Date.now();
-        btn.textContent = 'Проверяем… 0 с';
-        const waitTimer = setInterval(() => {
-          const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
-          btn.textContent = `Проверяем… ${sec} с`;
-        }, 1000);
         let result;
         try {
           const api2 = await import('../api2.js');
           if (typeof api2.checkBatch !== 'function') throw new Error('checkBatch');
-          const payload = { kind: 'basket', items };
-          if (provSel.value && provSel.value !== 'auto') payload.provider = provSel.value;
-          result = await api2.checkBatch(payload);
+          result = await api2.checkBatch({ kind: 'basket', items });
           if (!result || typeof result !== 'object') throw new Error('bad result');
         } catch (e) {
-          clearInterval(waitTimer);
           // при ошибке корзина остаётся нетронутой
           errEl.textContent = batchErrorText(e);
           errEl.hidden = false;
@@ -1013,11 +1004,8 @@ export async function mount(container) {
           btn.textContent = label;
           return;
         }
-        clearInterval(waitTimer);
         basketClear();
         btn.hidden = true;
-        provSel.hidden = true;
-        ltBtn.hidden = true;
         out.replaceChildren();
         try {
           const ui = await import('../ui/batch_result.js');
@@ -1032,7 +1020,7 @@ export async function mount(container) {
       return h('div', { class: 'card-box stack' },
         h('h3', { text: 'Предложения на проверку' }),
         h('p', { class: 'muted', text: 'В сложном режиме предложения не оцениваются сразу — проверим их все вместе.' }),
-        provSel, btn, ltBtn, errEl, out, ltOut);
+        btn, errEl, out);
     }
 
     function showSummary() {
