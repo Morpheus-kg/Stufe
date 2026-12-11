@@ -16,7 +16,7 @@ export const DEFAULTS = Object.freeze({
   // --- v2 (раздел 1.1) ---
   difficulty: 'medium',
   learn_auto_seconds: 6, // 0 = вручную
-  auto_next_ms: 900, // 0 = вручную
+  auto_next_ms: 5000, // 0 = вручную
   ai_provider_generate: 'auto',
   stt_engine: 'browser',
   listening_plays: 2,
@@ -53,7 +53,7 @@ export const FIELD_SCHEMAS = {
   ai_enabled: z.boolean(),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   learn_auto_seconds: z.number().int().min(0).max(30),
-  auto_next_ms: z.number().int().min(0).max(5000),
+  auto_next_ms: z.number().int().min(0).max(15000),
   ai_provider_generate: z.enum([
     'auto', 'groq', 'gemini', 'openrouter',
     'gemini:strong', 'gemini:fast', 'groq:strong', 'groq:fast', 'openrouter:strong', 'openrouter:fast',
