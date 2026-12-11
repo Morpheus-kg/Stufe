@@ -10,11 +10,11 @@ const fakeDb = (rows) => ({ async query() { return [rows, []]; } });
 
 describe('значения по умолчанию v2', () => {
   it('совпадают с контрактом', () => {
-    assert.deepEqual(
+      assert.deepEqual(
       Object.fromEntries(['difficulty', 'learn_auto_seconds', 'auto_next_ms', 'ai_provider_generate', 'stt_engine',
         'listening_plays', 'plan_minutes', 'weight_hoeren', 'weight_sprechen', 'weight_lesen', 'weight_schreiben',
         'weight_vocab', 'exam_date', 'numbers_level'].map((k) => [k, DEFAULTS[k]])),
-      { difficulty: 'medium', learn_auto_seconds: 6, auto_next_ms: 900, ai_provider_generate: 'auto', stt_engine: 'browser',
+      { difficulty: 'medium', learn_auto_seconds: 6, auto_next_ms: 5000, ai_provider_generate: 'auto', stt_engine: 'browser',
         listening_plays: 2, plan_minutes: 20, weight_hoeren: 35, weight_sprechen: 25, weight_lesen: 25, weight_schreiben: 5,
         weight_vocab: 10, exam_date: '', numbers_level: 2 },
     );
@@ -30,7 +30,7 @@ describe('значения по умолчанию v2', () => {
 
 describe('валидация PUT /settings', () => {
   it('принимает корректные значения', () => {
-    assert.ok(ok({ difficulty: 'hard', learn_auto_seconds: 0, auto_next_ms: 5000, ai_provider_generate: 'gemini',
+    assert.ok(ok({ difficulty: 'hard', learn_auto_seconds: 0, auto_next_ms: 15000, ai_provider_generate: 'gemini',
       stt_engine: 'whisper', listening_plays: 1, plan_minutes: 120, weight_hoeren: 0, weight_vocab: 100,
       exam_date: '2027-03-15', numbers_level: 4 }));
     assert.ok(ok({ exam_date: '' }));
@@ -40,7 +40,7 @@ describe('валидация PUT /settings', () => {
     const bad = [
       { difficulty: 'extreme' }, { difficulty: 1 },
       { learn_auto_seconds: 31 }, { learn_auto_seconds: -1 }, { learn_auto_seconds: 1.5 }, { learn_auto_seconds: '6' },
-      { auto_next_ms: 5001 }, { auto_next_ms: -1 },
+      { auto_next_ms: 15001 }, { auto_next_ms: -1 },
       { ai_provider_generate: 'openai' }, { stt_engine: 'google' },
       { listening_plays: 0 }, { listening_plays: 3 }, { listening_plays: '2' },
       { plan_minutes: 4 }, { plan_minutes: 121 },
@@ -75,7 +75,7 @@ describe('чтение из БД', () => {
     assert.equal(s.exam_date, '2027-03-15');
     assert.equal(s.ai_enabled, false);
     assert.equal(s.stt_engine, 'browser');
-    assert.equal(s.auto_next_ms, 900);
+    assert.equal(s.auto_next_ms, 5000);
     assert.equal(s.numbers_level, 2);
     assert.equal('exam_date_old' in s, false);
   });
